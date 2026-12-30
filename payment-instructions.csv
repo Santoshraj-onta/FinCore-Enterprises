@@ -1,0 +1,3 @@
+InstructionId,ExternalReference,BankAccountId,Amount,CurrencyCode,Status
+FCB-PAY-000001,BANK-EXT-10001,FCB-OPER-001,12500.00,USD,Draft
+FCB-PAY-000002,BANK-EXT-10002,FCB-OPER-002,875.50,EUR,Draft

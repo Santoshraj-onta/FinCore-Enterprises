@@ -1,0 +1,81 @@
+/// <summary>
+/// Domain service for payment instruction validation and state transitions.
+/// Adapt table/field/enum names to the AOT artifacts created in the model.
+/// </summary>
+public final class FCBPaymentInstructionService
+{
+    public static FCBPaymentValidationResult validate(FCBPaymentInstruction _instruction)
+    {
+        FCBBankAccountRegistry bankAccount;
+
+        if (!_instruction.RecId)
+        {
+            return FCBPaymentValidationResult::failure('FCB-001', 'Payment instruction must be saved before validation.');
+        }
+
+        if (_instruction.Amount <= 0)
+        {
+            return FCBPaymentValidationResult::failure('FCB-002', 'Payment amount must be greater than zero.');
+        }
+
+        if (!_instruction.CurrencyCode)
+        {
+            return FCBPaymentValidationResult::failure('FCB-003', 'Currency is required.');
+        }
+
+        if (!_instruction.ExternalReference)
+        {
+            return FCBPaymentValidationResult::failure('FCB-004', 'External reference is required.');
+        }
+
+        select firstOnly bankAccount
+            where bankAccount.BankAccountId == _instruction.BankAccountId
+               && bankAccount.DataAreaId == _instruction.DataAreaId;
+
+        if (!bankAccount.RecId)
+        {
+            return FCBPaymentValidationResult::failure('FCB-005', 'The selected bank account does not exist in this legal entity.');
+        }
+
+        if (bankAccount.Status != FCBBankAccountStatus::Active)
+        {
+            return FCBPaymentValidationResult::failure('FCB-006', 'The selected bank account is not active.');
+        }
+
+        return FCBPaymentValidationResult::success();
+    }
+
+    /// <summary>
+    /// Submit a draft instruction after server-side validation.
+    /// </summary>
+    public static void submit(RecId _instructionRecId)
+    {
+        FCBPaymentInstruction instruction;
+        FCBPaymentValidationResult validation;
+
+        ttsBegin;
+        select firstOnly forUpdate instruction
+            where instruction.RecId == _instructionRecId;
+
+        if (!instruction.RecId)
+        {
+            throw error('Payment instruction was not found.');
+        }
+
+        if (instruction.Status != FCBPaymentStatus::Draft)
+        {
+            throw error('Only draft payment instructions can be submitted.');
+        }
+
+        validation = FCBPaymentInstructionService::validate(instruction);
+        if (!validation.isValid())
+        {
+            throw error(strFmt('%1: %2', validation.parmErrorCode(), validation.parmMessage()));
+        }
+
+        instruction.Status = FCBPaymentStatus::Submitted;
+        instruction.SubmittedDateTime = DateTimeUtil::utcNow();
+        instruction.update();
+        ttsCommit;
+    }
+}

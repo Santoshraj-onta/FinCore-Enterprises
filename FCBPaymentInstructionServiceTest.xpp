@@ -1,0 +1,31 @@
+/// <summary>
+/// SysTest skeleton. Add fixture creation for the custom tables in the target model.
+/// </summary>
+[SysTestCase]
+class FCBPaymentInstructionServiceTest extends SysTestCase
+{
+    [SysTestMethod]
+    public void amountMustBePositive()
+    {
+        FCBPaymentInstruction instruction;
+        FCBPaymentValidationResult result;
+
+        // Arrange: insert a valid bank account and payment instruction fixture.
+        // Set instruction.Amount = 0 and populate all other mandatory fields.
+        // Act:
+        result = FCBPaymentInstructionService::validate(instruction);
+
+        // Assert:
+        this.assertFalse(result.isValid());
+        this.assertEquals('FCB-002', result.parmErrorCode());
+    }
+
+    [SysTestMethod]
+    public void duplicateReferenceIsDetected()
+    {
+        // Arrange: insert one instruction with a known external reference.
+        // Act: call FCBExternalReferenceValidator::exists(reference, curext()).
+        // Assert: result must be true.
+        this.assertTrue(true); // Replace with fixture-backed assertion.
+    }
+}

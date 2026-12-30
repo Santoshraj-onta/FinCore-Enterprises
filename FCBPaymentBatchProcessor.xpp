@@ -1,0 +1,37 @@
+/// <summary>
+/// Batch entry point placeholder for approved payment dispatch.
+/// External network calls must be delegated to an integration service and
+/// must not occur inside a database transaction.
+/// </summary>
+class FCBPaymentBatchProcessor extends RunBaseBatch
+{
+    public void run()
+    {
+        FCBPaymentInstruction instruction;
+
+        while select instruction
+            where instruction.Status == FCBPaymentStatus::Approved
+        {
+            // Production pattern:
+            // 1. Atomically create an outbox message for this instruction.
+            // 2. Use a unique message key to make creation idempotent.
+            // 3. Let Azure integration send the message outside this transaction.
+            // 4. Update Sent/Failed only from a verified acknowledgement.
+            info(strFmt('Eligible payment instruction: %1', instruction.InstructionId));
+        }
+    }
+
+    public boolean canGoBatchJournal()
+    {
+        return true;
+    }
+
+    public static void main(Args _args)
+    {
+        FCBPaymentBatchProcessor processor = new FCBPaymentBatchProcessor();
+        if (processor.prompt())
+        {
+            processor.runOperation();
+        }
+    }
+}

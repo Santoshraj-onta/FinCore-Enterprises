@@ -1,0 +1,12 @@
+<!-- AOT enum design reference. Create as an Enum in Visual Studio; XML is descriptive, not an importable AOT artifact. -->
+<Enum name="FCBPaymentStatus">
+  <Value name="Draft" />
+  <Value name="Submitted" />
+  <Value name="Validated" />
+  <Value name="Approved" />
+  <Value name="Sent" />
+  <Value name="Settled" />
+  <Value name="Rejected" />
+  <Value name="Cancelled" />
+  <Value name="Failed" />
+</Enum>

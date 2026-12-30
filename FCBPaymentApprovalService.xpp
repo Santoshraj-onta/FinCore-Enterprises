@@ -1,0 +1,36 @@
+/// <summary>
+/// Approval boundary. Production implementation must additionally enforce
+/// workflow configuration and an explicit maker-checker policy.
+/// </summary>
+public final class FCBPaymentApprovalService
+{
+    public static void approve(RecId _instructionRecId)
+    {
+        FCBPaymentInstruction instruction;
+
+        ttsBegin;
+        select firstOnly forUpdate instruction
+            where instruction.RecId == _instructionRecId;
+
+        if (!instruction.RecId)
+        {
+            throw error('Payment instruction was not found.');
+        }
+
+        if (instruction.Status != FCBPaymentStatus::Validated)
+        {
+            throw error('Only validated instructions can be approved.');
+        }
+
+        if (instruction.SubmittedBy == curUserId())
+        {
+            throw error('Maker-checker control: the submitter cannot approve this instruction.');
+        }
+
+        instruction.Status = FCBPaymentStatus::Approved;
+        instruction.ApprovedBy = curUserId();
+        instruction.ApprovedDateTime = DateTimeUtil::utcNow();
+        instruction.update();
+        ttsCommit;
+    }
+}

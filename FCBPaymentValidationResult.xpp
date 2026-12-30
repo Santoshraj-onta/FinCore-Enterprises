@@ -1,0 +1,40 @@
+/// <summary>
+/// Immutable result returned by payment validation.
+/// </summary>
+public final class FCBPaymentValidationResult
+{
+    boolean valid;
+    str errorCode;
+    str message;
+
+    public static FCBPaymentValidationResult success()
+    {
+        FCBPaymentValidationResult result = new FCBPaymentValidationResult();
+        result.valid = true;
+        return result;
+    }
+
+    public static FCBPaymentValidationResult failure(str _errorCode, str _message)
+    {
+        FCBPaymentValidationResult result = new FCBPaymentValidationResult();
+        result.valid = false;
+        result.errorCode = _errorCode;
+        result.message = _message;
+        return result;
+    }
+
+    public boolean isValid()
+    {
+        return valid;
+    }
+
+    public str parmErrorCode()
+    {
+        return errorCode;
+    }
+
+    public str parmMessage()
+    {
+        return message;
+    }
+}

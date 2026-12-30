@@ -1,0 +1,17 @@
+/// <summary>
+/// Centralized duplicate check. Back this with a unique database index on
+/// DataAreaId + ExternalReference to close concurrency race conditions.
+/// </summary>
+public final class FCBExternalReferenceValidator
+{
+    public static boolean exists(str _externalReference, DataAreaId _dataAreaId)
+    {
+        FCBPaymentInstruction instruction;
+
+        select firstOnly RecId from instruction
+            where instruction.ExternalReference == _externalReference
+               && instruction.DataAreaId == _dataAreaId;
+
+        return instruction.RecId != 0;
+    }
+}

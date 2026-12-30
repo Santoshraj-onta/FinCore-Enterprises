@@ -1,0 +1,21 @@
+name: Repository checks
+on:
+  push:
+  pull_request:
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check required documentation
+        run: |
+          test -f README.md
+          test -f docs/SOLUTION_ARCHITECTURE.md
+          test -f docs/SECURITY_DESIGN.md
+          test -f docs/TEST_STRATEGY.md
+      - name: Reject committed secret-like files
+        run: |
+          if find . -type f \( -name '*.pfx' -o -name '*.p12' -o -name '*.key' \) | grep -q .; then
+            echo "Potential secret/certificate file found"
+            exit 1
+          fi

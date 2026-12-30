@@ -1,0 +1,19 @@
+# Visual Studio / build output
+.vs/
+bin/
+obj/
+[Bb]in/
+[Bb]uild/
+*.user
+*.suo
+*.cache
+# Secrets and local configuration
+.env
+.env.*
+*.pfx
+*.p12
+*.key
+secrets/
+# OS
+.DS_Store
+Thumbs.db
